@@ -1,0 +1,10 @@
+26.11.6844|Mirza Jaka|Informatika|2026
+26.11.6845|Mas Fuad|Informatika|2026
+26.11.6846|Andi Pratama|Informatika|2026
+26.12.4101|Dewi Lestari|Sistem Informasi|2026
+26.12.4102|Rizky Ramadhan|Sistem Informasi|2026
+26.13.2201|Putri Maharani|Teknologi Informasi|2026
+25.11.5120|Fajar Nugroho|Informatika|2025
+25.12.3315|Nadia Safitri|Sistem Informasi|2025
+25.13.1890|Dimas Prakoso|Teknologi Informasi|2025
+24.11.4777|Laras Wulandari|Informatika|2024
