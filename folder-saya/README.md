@@ -10,10 +10,10 @@ Proyek Final Project, Universitas AMIKOM Yogyakarta.
 
 | Nama | NIM | Modul |
 |---|---|---|
-| Mirza Jaka Aditya | 26.11.6844 | `auth`, `utils`, `main` |
-| Rofif Nabawi | (isi NIM) | `buku`, `menu_user` |
-| James Mikhael Kia Muda | (isi NIM) | `pinjam`, `reservasi`, `storage` |
-| Abdul Aziz Al Atsari | (isi NIM) | `pengguna`, `menu_admin`, `config` |
+| (isi nama) | (isi NIM) | `auth`, `utils`, `main` |
+| (isi nama) | (isi NIM) | `buku`, `menu_user` |
+| (isi nama) | (isi NIM) | `pinjam`, `reservasi`, `storage` |
+| (isi nama) | (isi NIM) | `pengguna`, `menu_admin`, `config` |
 
 ## Fitur
 
@@ -34,7 +34,6 @@ Proyek Final Project, Universitas AMIKOM Yogyakarta.
 - Aktifkan atau nonaktifkan akun, reset password, hapus akun
 - Melihat semua peminjaman, peminjaman aktif, dan daftar reservasi
 - Statistik ringkas di menu (jumlah buku, akun, dipinjam, terlambat, antrean)
-- **Simulasi waktu** (khusus demo): memajukan tanggal sistem untuk memperlihatkan denda dan keterlambatan
 
 ## Aturan Sistem
 
@@ -87,24 +86,6 @@ g++ -std=c++17 src/*.cpp -o perpustakaan
 
 Nama dan prodi tidak peka huruf besar/kecil. Password minimal 6 karakter.
 
-## Skenario Demo: Simulasi Keterlambatan
-
-Fitur simulasi menggeser tanggal sistem tanpa mengubah jam komputer. Semua perhitungan (jatuh tempo, denda,
-perpanjangan) memakai satu fungsi waktu, sehingga ikut bergeser.
-
-1. Registrasi dan login sebagai mahasiswa, lalu pinjam satu buku (menu 3). Catat jatuh tempo (7 hari).
-2. Logout, login admin, buka **menu 14 (Simulasi waktu)**, pilih **1** dan majukan 10 hari.
-   Tabel pinjaman aktif langsung menampilkan denda (3 hari terlambat = Rp3.000).
-3. Login lagi sebagai mahasiswa tadi:
-   - Pinjam buku baru: **ditolak** karena ada buku terlambat.
-   - Perpanjang pinjaman: **ditolak** karena sudah lewat jatuh tempo.
-   - Kembalikan buku: denda Rp3.000 ditampilkan.
-4. Kembali ke admin, menu 14, pilih **2** untuk mengembalikan waktu ke normal.
-
-Selama simulasi aktif, banner `[SIMULASI WAKTU]` tampil di setiap menu. Waktu simulasi hanya hidup selama program
-berjalan dan tidak disimpan ke file. Sebelum demo, kosongkan `users.txt`, `pinjaman.txt`, dan `reservasi.txt`
-agar data uji sebelumnya tidak ikut terbawa.
-
 ## Struktur Proyek
 
 ```
@@ -119,7 +100,7 @@ perpustakaan/
 └── src/
     ├── main.cpp         menu awal
     ├── config.h         konstanta dan aturan sistem
-    ├── models.h         struct data (Mahasiswa, User, Buku, Pinjaman, Reservasi)
+    ├── models.h         array data (mahasiswa, akun, buku, pinjaman, reservasi)
     ├── utils.*          input, hash password, format tanggal
     ├── storage.*        baca dan simpan file
     ├── auth.*           registrasi dan login
@@ -127,14 +108,13 @@ perpustakaan/
     ├── pinjam.*         pinjam, kembali, perpanjang, denda
     ├── reservasi.*      antrean reservasi
     ├── pengguna.*       kelola mahasiswa dan akun (admin)
-    ├── simulasi.*       simulasi waktu untuk demo
     ├── menu_user.*      menu mahasiswa
     └── menu_admin.*     menu admin
 ```
 
 ## Alur Kerja Program
 
-1. Saat start, `muatData()` membaca semua file di `data/` ke memori (struct `Data`).
+1. Saat start, `muatData()` membaca semua file di `data/` ke memori (array).
 2. Seluruh fitur bekerja pada data di memori.
 3. Setiap ada perubahan, file terkait langsung ditulis ulang oleh fungsi `simpanXxx()`.
 
@@ -156,6 +136,7 @@ Setiap baris adalah satu record, kolom dipisah tanda `|`.
 
 ## Keterbatasan
 
+- Tiap jenis data maksimal 1000 baris (`MAKS_DATA` di `src/config.h`).
 - Penyimpanan memakai file teks yang ditulis ulang tiap perubahan, cukup untuk skala kecil.
 - Hash password memakai djb2 (sederhana), tidak untuk produksi.
 - Akun admin tertulis di `config.h`.

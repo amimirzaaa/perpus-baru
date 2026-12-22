@@ -1,6 +1,6 @@
 #pragma once
-#include "models.h"
+#include <string>
 
-void registrasi(Data& d);
-std::string loginUser(Data& d);
+void registrasi();
+std::string loginUser();
 bool loginAdmin();

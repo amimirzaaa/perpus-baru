@@ -1,33 +1,34 @@
-#include "menu_user.h"
+#include <iostream>
 #include "buku.h"
+#include "menu_user.h"
 #include "pengguna.h"
 #include "pinjam.h"
 #include "reservasi.h"
-#include "simulasi.h"
+#include "storage.h"
 #include "utils.h"
-#include <iostream>
 using namespace std;
 
-void menuUser(Data& d, const string& nim) {
-    Mahasiswa* m = cariMhs(d, nim);
-    while (true) {
-        cout << "\n=== MENU MAHASISWA: " << (m ? m->nama : nim) << " ===\n";
-        bannerWaktu();
-        cout << "1. Lihat daftar & status buku\n2. Cari buku\n3. Pinjam buku\n4. Kembalikan buku\n"
+void menuUser(string nim) {
+    int m = cariMhs(nim, 0);
+    int pilih;
+    do {
+        cout << "\n=== MENU MAHASISWA: " << (m != -1 ? mhs[m][M_NAMA] : nim) << " ===\n"
+             << "1. Lihat daftar & status buku\n2. Cari buku\n3. Pinjam buku\n4. Kembalikan buku\n"
              << "5. Perpanjang pinjaman\n6. Reservasi buku (antre)\n7. Reservasi saya\n"
              << "8. Batalkan reservasi\n9. Riwayat pinjaman\n0. Logout\n";
-        switch (inputInt("Pilih")) {
-            case 1: tampilBuku(d, d.buku); break;
-            case 2: cariJudul(d); break;
-            case 3: pinjamBuku(d, nim); break;
-            case 4: kembalikanBuku(d, nim); break;
-            case 5: perpanjangPinjaman(d, nim); break;
-            case 6: reservasiBuku(d, nim); break;
-            case 7: tampilReservasi(d, nim); break;
-            case 8: batalReservasi(d, nim); break;
-            case 9: tampilPinjaman(d, nim); break;
-            case 0: return;
+        pilih = inputInt("Pilih");
+        switch (pilih) {
+            case 1: tampilBuku(); break;
+            case 2: cariJudul(); break;
+            case 3: pinjamBuku(nim); break;
+            case 4: kembalikanBuku(nim); break;
+            case 5: perpanjangPinjaman(nim); break;
+            case 6: reservasiBuku(nim); break;
+            case 7: tampilReservasi(nim); break;
+            case 8: batalReservasi(nim); break;
+            case 9: tampilPinjaman(nim, false); break;
+            case 0: break;
             default: cout << "Pilihan tidak valid.\n";
         }
-    }
+    } while (pilih != 0);
 }

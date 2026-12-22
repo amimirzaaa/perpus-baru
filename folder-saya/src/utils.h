@@ -1,17 +1,16 @@
 #pragma once
-#include <ctime>
 #include <string>
-#include <vector>
 
-std::string input(const std::string& label);
-int inputInt(const std::string& label);
-void ubahField(std::string& target, const std::string& label);
-std::string hashPass(const std::string& s);
-std::string formatTanggal(std::time_t t);
-std::vector<std::string> split(const std::string& s, char pemisah = '|');
+std::string input(std::string label);
+bool adaAngka(std::string s);
+long long keAngka(std::string s);
+int inputInt(std::string label);
+std::string ubahField(std::string lama, std::string label);
+std::string hashPass(std::string s);
+std::string formatTanggal(long long t);
 std::string lower(std::string s);
-
-std::time_t waktuSekarang();
-void majukanWaktu(int hari);
-void resetWaktu();
-int offsetHari();
+bool mengandung(std::string teks, std::string kata);
+std::string potong(std::string s, int panjang);
+std::string kolom(std::string s, int lebar);
+void garis(int panjang);
+bool penuh(int jumlah);
