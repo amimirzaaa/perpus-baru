@@ -1,0 +1,5 @@
+1|Dasar Pemrograman C++|Bjarne Stroustrup|3
+2|Struktur Data dan Algoritma|Thomas Cormen|2
+3|Basis Data Relasional|C.J. Date|2
+4|Jaringan Komputer|Andrew Tanenbaum|1
+5|Rekayasa Perangkat Lunak|Ian Sommerville|2
