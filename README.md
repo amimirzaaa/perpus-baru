@@ -10,10 +10,10 @@ Proyek Final Project, Universitas AMIKOM Yogyakarta.
 
 | Nama | NIM | Modul |
 |---|---|---|
-| (isi nama) | (isi NIM) | `auth`, `utils`, `main` |
-| (isi nama) | (isi NIM) | `buku`, `menu_user` |
-| (isi nama) | (isi NIM) | `pinjam`, `reservasi`, `storage` |
-| (isi nama) | (isi NIM) | `pengguna`, `menu_admin`, `config` |
+| Abdul Aziz Al Atsari   | 26.11.6861 | `auth`, `utils`, `main` |
+| James Mikhael Kia Muda | 26.11.6841 | `buku`, `menu_user` |
+| Mirza Jaka Aditya      | 26.11.6844 | `pinjam`, `reservasi`, `storage` |
+| Rofif Nabawi           | 26.11.6825 | `pengguna`, `menu_admin`, `config` |
 
 ## Fitur
 
