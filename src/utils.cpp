@@ -1,58 +1,127 @@
-#include "utils.h"
-#include <algorithm>
-#include <cstdint>
+#include <ctime>
 #include <iostream>
-#include <sstream>
+#include "config.h"
+#include "utils.h"
 using namespace std;
 
-string input(const string& label) {
+// Membaca satu baris input. Tanda | diganti / karena | dipakai pemisah di file.
+string input(string label) {
     cout << label << ": ";
     string s;
-    if (!getline(cin, s)) exit(0);
-    replace(s.begin(), s.end(), '|', '/');
+    if (!getline(cin, s)) exit(0);   // input habis, program berhenti
+    for (int i = 0; i < (int)s.length(); i++) {
+        if (s[i] == '|') s[i] = '/';
+    }
     return s;
 }
 
-int inputInt(const string& label) {
+// Mencari posisi awal angka (melewati spasi dan tab di depan)
+int lewatiSpasi(string s) {
+    int i = 0;
+    while (i < (int)s.length() && (s[i] == ' ' || (s[i] >= '\t' && s[i] <= '\r'))) i++;
+    return i;
+}
+
+// true jika teks diawali angka (boleh ada spasi dan tanda +/-)
+bool adaAngka(string s) {
+    int i = lewatiSpasi(s);
+    if (i < (int)s.length() && (s[i] == '+' || s[i] == '-')) i++;
+    return i < (int)s.length() && s[i] >= '0' && s[i] <= '9';
+}
+
+// Mengubah teks menjadi angka. Huruf setelah angka diabaikan.
+long long keAngka(string s) {
+    int i = lewatiSpasi(s);
+    int tanda = 1;
+    if (i < (int)s.length() && (s[i] == '+' || s[i] == '-')) {
+        if (s[i] == '-') tanda = -1;
+        i++;
+    }
+    long long hasil = 0;
+    while (i < (int)s.length() && s[i] >= '0' && s[i] <= '9') {
+        if (hasil < 100000000000000000LL) hasil = hasil * 10 + (s[i] - '0');
+        i++;
+    }
+    return hasil * tanda;
+}
+
+// Meminta input terus sampai berupa angka
+int inputInt(string label) {
     while (true) {
-        try { return stoi(input(label)); }
-        catch (...) { cout << "Input harus berupa angka.\n"; }
+        string s = input(label);
+        if (adaAngka(s)) {
+            long long n = keAngka(s);
+            if (n >= -2147483648LL && n <= 2147483647LL) return n;
+        }
+        cout << "Input harus berupa angka.\n";
     }
 }
 
-void ubahField(string& target, const string& label) {
-    string s = input(label + " [" + target + "] (kosong = tetap)");
-    if (!s.empty()) target = s;
-}
-
-string hashPass(const string& s) {
-    uint64_t h = 5381;
-    for (unsigned char c : s) h = h * 33 + c;
-    return to_string(h);
-}
-
-string formatTanggal(time_t t) {
-    char buf[16];
-    strftime(buf, sizeof buf, "%d-%m-%Y", localtime(&t));
-    return buf;
-}
-
-vector<string> split(const string& s, char pemisah) {
-    vector<string> hasil;
-    string item;
-    istringstream ss(s);
-    while (getline(ss, item, pemisah)) hasil.push_back(item);
-    return hasil;
-}
-
-string lower(string s) {
-    transform(s.begin(), s.end(), s.begin(), ::tolower);
+// Input kosong berarti nilai lama dipertahankan
+string ubahField(string lama, string label) {
+    string s = input(label + " [" + lama + "] (kosong = tetap)");
+    if (s == "") return lama;
     return s;
 }
 
-static time_t offsetDetik = 0;
+// Mengacak password (algoritma djb2)
+string hashPass(string s) {
+    unsigned long long h = 5381;
+    for (int i = 0; i < (int)s.length(); i++) {
+        h = h * 33 + (unsigned char)s[i];
+    }
+    return to_string(h);
+}
 
-time_t waktuSekarang() { return time(nullptr) + offsetDetik; }
-void majukanWaktu(int hari) { offsetDetik += (time_t)hari * 86400; }
-void resetWaktu() { offsetDetik = 0; }
-int offsetHari() { return offsetDetik / 86400; }
+// Mengubah waktu (detik) menjadi teks tanggal-bulan-tahun.
+// Memakai fungsi bawaan C++ karena perhitungan kalender.
+string formatTanggal(long long t) {
+    time_t waktu = t;
+    char buf[16];
+    strftime(buf, 16, "%d-%m-%Y", localtime(&waktu));
+    return buf;
+}
+
+// Mengubah huruf besar menjadi huruf kecil
+string lower(string s) {
+    for (int i = 0; i < (int)s.length(); i++) {
+        if (s[i] >= 'A' && s[i] <= 'Z') s[i] = s[i] - 'A' + 'a';
+    }
+    return s;
+}
+
+// true jika "kata" ada di dalam "teks" (nested loop)
+bool mengandung(string teks, string kata) {
+    for (int i = 0; i + (int)kata.length() <= (int)teks.length(); i++) {
+        int cocok = 0;
+        while (cocok < (int)kata.length() && teks[i + cocok] == kata[cocok]) cocok++;
+        if (cocok == (int)kata.length()) return true;
+    }
+    return false;
+}
+
+// Mengambil paling banyak "panjang" huruf pertama
+string potong(string s, int panjang) {
+    string hasil = "";
+    for (int i = 0; i < (int)s.length() && i < panjang; i++) hasil += s[i];
+    return hasil;
+}
+
+// Menambah spasi di kanan supaya kolom tabel rata
+string kolom(string s, int lebar) {
+    while ((int)s.length() < lebar) s += ' ';
+    return s;
+}
+
+// Mencetak garis tabel
+void garis(int panjang) {
+    for (int i = 0; i < panjang; i++) cout << '-';
+    cout << '\n';
+}
+
+// Cek apakah array sudah penuh
+bool penuh(int jumlah) {
+    if (jumlah < MAKS_DATA) return false;
+    cout << "Data penuh.\n";
+    return true;
+}

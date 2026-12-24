@@ -1,77 +1,102 @@
-#include "reservasi.h"
+#include <ctime>
+#include <iostream>
 #include "buku.h"
+#include "pinjam.h"
+#include "reservasi.h"
 #include "storage.h"
 #include "utils.h"
-#include <algorithm>
-#include <iomanip>
-#include <iostream>
 using namespace std;
 
-// Posisi antrean (mulai 0) milik nim pada satu buku, -1 jika tidak antre.
-static int posisiAntrean(const Data& d, const string& nim, int idBuku) {
+// Posisi antrean (mulai 0) milik nim pada satu buku, -1 jika tidak antre
+int posisiAntrean(string nim, int idBuku) {
     int pos = 0;
-    for (auto& r : d.reservasi) {
-        if (r.idBuku != idBuku) continue;
-        if (r.nim == nim) return pos;
-        ++pos;
+    for (int i = 0; i < jumlahRes; i++) {
+        if (res[i][R_BUKU] != idBuku) continue;
+        if (resNim[i] == nim) return pos;
+        pos++;
     }
     return -1;
 }
 
-// Yang antre: boleh pinjam jika posisinya < stok. Yang tidak antre: hanya jika stok melebihi jumlah antrean.
-bool bisaPinjam(const Data& d, const Buku& b, const string& nim) {
-    int pos = posisiAntrean(d, nim, b.id);
-    return pos >= 0 ? pos < b.stok : b.stok > jumlahAntrean(d, b.id);
+// b = nomor baris buku.
+// Yang antre: boleh pinjam jika posisinya < stok. Yang tidak antre: stok harus lebih dari jumlah antrean.
+bool bisaPinjam(int b, string nim) {
+    int id = bukuAngka[b][B_ID];
+    int pos = posisiAntrean(nim, id);
+    if (pos >= 0) return pos < bukuAngka[b][B_STOK];
+    return bukuAngka[b][B_STOK] > jumlahAntrean(id);
 }
 
-int tampilReservasi(const Data& d, const string& nim) {
-    cout << left << setw(5) << "ID" << setw(12) << "NIM" << setw(28) << "Judul" << setw(8) << "Posisi"
-         << "Status\n" << string(70, '-') << '\n';
+int tampilReservasi(string nim) {
+    cout << kolom("ID", 5) << kolom("NIM", 12) << kolom("Judul", 28) << kolom("Posisi", 8) << "Status\n";
+    garis(70);
     int n = 0;
-    for (auto& r : d.reservasi) {
-        if (!nim.empty() && r.nim != nim) continue;
-        ++n;
-        const Buku* b = cariBuku(d.buku, r.idBuku);
-        int pos = posisiAntrean(d, r.nim, r.idBuku);
-        cout << setw(5) << r.id << setw(12) << r.nim << setw(28) << judulBuku(d, r.idBuku).substr(0, 26)
-             << setw(8) << pos + 1 << (b && pos < b->stok ? "Siap dipinjam" : "Menunggu") << '\n';
+    for (int i = 0; i < jumlahRes; i++) {
+        if (nim != "" && resNim[i] != nim) continue;
+        n++;
+        int b = cariBuku(res[i][R_BUKU], 0);
+        int pos = posisiAntrean(resNim[i], res[i][R_BUKU]);
+        cout << kolom(to_string(res[i][R_ID]), 5) << kolom(resNim[i], 12)
+             << kolom(potong(judulBuku(res[i][R_BUKU]), 26), 28) << kolom(to_string(pos + 1), 8)
+             << (b != -1 && pos < bukuAngka[b][B_STOK] ? "Siap dipinjam" : "Menunggu") << '\n';
     }
-    if (!n) cout << "(tidak ada reservasi)\n";
+    if (n == 0) cout << "(tidak ada reservasi)\n";
     return n;
 }
 
-void reservasiBuku(Data& d, const string& nim) {
-    tampilBuku(d, d.buku);
+void reservasiBuku(string nim) {
+    tampilBuku();
     int id = inputInt("ID buku yang direservasi");
-    const Buku* b = cariBuku(d.buku, id);
-    if (!b) { cout << "Buku tidak ditemukan.\n"; return; }
-    if (any_of(d.pinjam.begin(), d.pinjam.end(),
-               [&](const Pinjaman& p) { return p.nim == nim && p.idBuku == id && masihDipinjam(p); })) {
-        cout << "Anda sedang meminjam buku ini.\n";
-        return;
+    int b = cariBuku(id, 0);
+    if (b == -1) { cout << "Buku tidak ditemukan.\n"; return; }
+    for (int i = 0; i < jumlahPinjam; i++) {
+        if (pinjamNim[i] == nim && pinjam[i][P_BUKU] == id && masihDipinjam(i)) {
+            cout << "Anda sedang meminjam buku ini.\n";
+            return;
+        }
     }
-    int pos = posisiAntrean(d, nim, id);
+    int pos = posisiAntrean(nim, id);
     if (pos >= 0) { cout << "Anda sudah dalam antrean (posisi " << pos + 1 << ").\n"; return; }
-    if (bisaPinjam(d, *b, nim)) { cout << "Buku tersedia, langsung pinjam saja.\n"; return; }
-    d.reservasi.push_back({d.reservasi.empty() ? 1 : d.reservasi.back().id + 1, nim, id, waktuSekarang()});
-    simpanReservasi(d);
-    cout << "Masuk antrean, posisi " << jumlahAntrean(d, id) << ".\n";
+    if (bisaPinjam(b, nim)) { cout << "Buku tersedia, langsung pinjam saja.\n"; return; }
+    if (penuh(jumlahRes)) return;
+    long long idBaru = 1;
+    if (jumlahRes > 0) idBaru = res[jumlahRes - 1][R_ID] + 1;
+    res[jumlahRes][R_ID] = idBaru;
+    resNim[jumlahRes] = nim;
+    res[jumlahRes][R_BUKU] = id;
+    res[jumlahRes][R_TGL] = time(0);
+    jumlahRes++;
+    simpanReservasi();
+    cout << "Masuk antrean, posisi " << jumlahAntrean(id) << ".\n";
 }
 
-void batalReservasi(Data& d, const string& nim) {
-    if (!tampilReservasi(d, nim)) return;
+// Menghapus satu baris dengan menggeser baris di bawahnya ke atas
+void hapusBarisReservasi(int baris) {
+    for (int i = baris; i < jumlahRes - 1; i++) {
+        resNim[i] = resNim[i + 1];
+        for (int k = 0; k < 3; k++) res[i][k] = res[i + 1][k];
+    }
+    jumlahRes--;
+}
+
+void batalReservasi(string nim) {
+    if (tampilReservasi(nim) == 0) return;
     int id = inputInt("ID reservasi yang dibatalkan");
-    auto it = find_if(d.reservasi.begin(), d.reservasi.end(),
-                      [&](const Reservasi& r) { return r.id == id && r.nim == nim; });
-    if (it == d.reservasi.end()) { cout << "ID reservasi tidak valid.\n"; return; }
-    d.reservasi.erase(it);
-    simpanReservasi(d);
-    cout << "Reservasi dibatalkan.\n";
+    for (int i = 0; i < jumlahRes; i++) {
+        if (res[i][R_ID] == id && resNim[i] == nim) {
+            hapusBarisReservasi(i);
+            simpanReservasi();
+            cout << "Reservasi dibatalkan.\n";
+            return;
+        }
+    }
+    cout << "ID reservasi tidak valid.\n";
 }
 
-void hapusReservasi(Data& d, const string& nim, int idBuku) {
-    d.reservasi.erase(remove_if(d.reservasi.begin(), d.reservasi.end(),
-                                [&](const Reservasi& r) { return r.nim == nim && r.idBuku == idBuku; }),
-                      d.reservasi.end());
-    simpanReservasi(d);
+// Dipakai saat buku berhasil dipinjam
+void hapusReservasi(string nim, int idBuku) {
+    for (int i = jumlahRes - 1; i >= 0; i--) {
+        if (resNim[i] == nim && res[i][R_BUKU] == idBuku) hapusBarisReservasi(i);
+    }
+    simpanReservasi();
 }

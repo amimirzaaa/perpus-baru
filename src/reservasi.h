@@ -1,8 +1,10 @@
 #pragma once
-#include "models.h"
+#include <string>
 
-bool bisaPinjam(const Data& d, const Buku& b, const std::string& nim);
-int tampilReservasi(const Data& d, const std::string& nim = "");
-void reservasiBuku(Data& d, const std::string& nim);
-void batalReservasi(Data& d, const std::string& nim);
-void hapusReservasi(Data& d, const std::string& nim, int idBuku);
+int posisiAntrean(std::string nim, int idBuku);
+bool bisaPinjam(int b, std::string nim);
+int tampilReservasi(std::string nim);
+void reservasiBuku(std::string nim);
+void batalReservasi(std::string nim);
+void hapusBarisReservasi(int baris);
+void hapusReservasi(std::string nim, int idBuku);

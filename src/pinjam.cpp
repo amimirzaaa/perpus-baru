@@ -1,96 +1,131 @@
-#include "pinjam.h"
+#include <ctime>
+#include <iostream>
 #include "buku.h"
-#include "config.h"
+#include "pinjam.h"
 #include "reservasi.h"
 #include "storage.h"
 #include "utils.h"
-#include <algorithm>
-#include <iomanip>
-#include <iostream>
 using namespace std;
 
-static constexpr int HARI = 86400;
-
-time_t jatuhTempo(const Pinjaman& p) {
-    return p.tglPinjam + (LAMA_PINJAM + (p.diperpanjang ? LAMA_PERPANJANG : 0)) * HARI;
+// Tanggal kembali 0 berarti belum dikembalikan
+bool masihDipinjam(int i) {
+    return pinjam[i][P_TGL_KEMBALI] == 0;
 }
 
-int hitungDenda(const Pinjaman& p) {
-    time_t akhir = masihDipinjam(p) ? waktuSekarang() : p.tglKembali;
-    long telat = (akhir - jatuhTempo(p)) / HARI;
-    return telat > 0 ? telat * DENDA_PER_HARI : 0;
+long long jatuhTempo(int i) {
+    int lama = LAMA_PINJAM;
+    if (pinjam[i][P_PERPANJANG] == 1) lama = lama + LAMA_PERPANJANG;
+    return pinjam[i][P_TGL_PINJAM] + lama * HARI;
 }
 
-int tampilPinjaman(const Data& d, const string& nim, bool hanyaAktif) {
-    cout << left << setw(5) << "ID" << setw(12) << "NIM" << setw(28) << "Judul" << setw(12) << "Pinjam"
-         << setw(12) << "Tempo" << setw(12) << "Kembali" << "Denda\n" << string(90, '-') << '\n';
-    int n = 0;
-    for (auto& p : d.pinjam) {
-        if ((!nim.empty() && p.nim != nim) || (hanyaAktif && !masihDipinjam(p))) continue;
-        ++n;
-        cout << setw(5) << p.id << setw(12) << p.nim << setw(28) << judulBuku(d, p.idBuku).substr(0, 26)
-             << setw(12) << formatTanggal(p.tglPinjam) << setw(12) << formatTanggal(jatuhTempo(p)) + (p.diperpanjang ? "*" : "")
-             << setw(12) << (masihDipinjam(p) ? "-" : formatTanggal(p.tglKembali)) << "Rp" << hitungDenda(p) << '\n';
+int hitungDenda(int i) {
+    long long akhir = pinjam[i][P_TGL_KEMBALI];
+    if (masihDipinjam(i)) akhir = time(0);        // time(0) = waktu sekarang
+    long long telat = (akhir - jatuhTempo(i)) / HARI;
+    if (telat > 0) return telat * DENDA_PER_HARI;
+    return 0;
+}
+
+// Mencari pinjaman aktif milik nim berdasarkan ID pinjaman
+int cariPinjamanAktif(int id, string nim) {
+    for (int i = 0; i < jumlahPinjam; i++) {
+        if (pinjam[i][P_ID] == id && pinjamNim[i] == nim && masihDipinjam(i)) return i;
     }
-    if (n) cout << "(* = sudah diperpanjang)\n";
+    return -1;
+}
+
+// nim kosong = semua mahasiswa. Hasil: banyak baris yang ditampilkan.
+int tampilPinjaman(string nim, bool hanyaAktif) {
+    cout << kolom("ID", 5) << kolom("NIM", 12) << kolom("Judul", 28) << kolom("Pinjam", 12)
+         << kolom("Tempo", 12) << kolom("Kembali", 12) << "Denda\n";
+    garis(90);
+    int n = 0;
+    for (int i = 0; i < jumlahPinjam; i++) {
+        if ((nim != "" && pinjamNim[i] != nim) || (hanyaAktif && !masihDipinjam(i))) continue;
+        n++;
+        string tempo = formatTanggal(jatuhTempo(i));
+        if (pinjam[i][P_PERPANJANG] == 1) tempo += "*";
+        string kembali = "-";
+        if (!masihDipinjam(i)) kembali = formatTanggal(pinjam[i][P_TGL_KEMBALI]);
+        cout << kolom(to_string(pinjam[i][P_ID]), 5) << kolom(pinjamNim[i], 12)
+             << kolom(potong(judulBuku(pinjam[i][P_BUKU]), 26), 28)
+             << kolom(formatTanggal(pinjam[i][P_TGL_PINJAM]), 12) << kolom(tempo, 12) << kolom(kembali, 12)
+             << "Rp" << hitungDenda(i) << '\n';
+    }
+    if (n > 0) cout << "(* = sudah diperpanjang)\n";
     else cout << "(tidak ada data)\n";
     return n;
 }
 
-void pinjamBuku(Data& d, const string& nim) {
-    auto milik = [&](const Pinjaman& p) { return p.nim == nim && masihDipinjam(p); };
-    if (count_if(d.pinjam.begin(), d.pinjam.end(), milik) >= MAKS_PINJAM) {
+void pinjamBuku(string nim) {
+    int aktif = 0;
+    bool telat = false;
+    for (int i = 0; i < jumlahPinjam; i++) {
+        if (pinjamNim[i] == nim && masihDipinjam(i)) {
+            aktif++;
+            if (hitungDenda(i) > 0) telat = true;
+        }
+    }
+    if (aktif >= MAKS_PINJAM) {
         cout << "Batas peminjaman " << MAKS_PINJAM << " buku tercapai.\n";
         return;
     }
-    if (any_of(d.pinjam.begin(), d.pinjam.end(), [&](const Pinjaman& p) { return milik(p) && hitungDenda(p) > 0; })) {
+    if (telat) {
         cout << "Ada buku terlambat. Kembalikan dan lunasi denda dulu.\n";
         return;
     }
-    tampilBuku(d, d.buku);
+    tampilBuku();
     int id = inputInt("ID buku yang dipinjam");
-    Buku* b = cariBuku(d.buku, id);
-    if (!b) { cout << "Buku tidak ditemukan.\n"; return; }
-    if (!bisaPinjam(d, *b, nim)) {
+    int b = cariBuku(id, 0);
+    if (b == -1) { cout << "Buku tidak ditemukan.\n"; return; }
+    if (!bisaPinjam(b, nim)) {
         cout << "Buku tidak tersedia. Gunakan menu Reservasi untuk masuk antrean.\n";
         return;
     }
-    if (any_of(d.pinjam.begin(), d.pinjam.end(), [&](const Pinjaman& p) { return milik(p) && p.idBuku == id; })) {
-        cout << "Buku ini sedang Anda pinjam.\n";
-        return;
+    for (int i = 0; i < jumlahPinjam; i++) {
+        if (pinjamNim[i] == nim && masihDipinjam(i) && pinjam[i][P_BUKU] == id) {
+            cout << "Buku ini sedang Anda pinjam.\n";
+            return;
+        }
     }
-    time_t sekarang = waktuSekarang();
-    d.pinjam.push_back({d.pinjam.empty() ? 1 : d.pinjam.back().id + 1, nim, id, sekarang, 0, false});
-    b->stok--;
-    hapusReservasi(d, nim, id);
-    simpanBuku(d);
-    simpanPinjam(d);
+    if (penuh(jumlahPinjam)) return;
+    long long sekarang = time(0);
+    long long idBaru = 1;
+    if (jumlahPinjam > 0) idBaru = pinjam[jumlahPinjam - 1][P_ID] + 1;
+    pinjam[jumlahPinjam][P_ID] = idBaru;
+    pinjamNim[jumlahPinjam] = nim;
+    pinjam[jumlahPinjam][P_BUKU] = id;
+    pinjam[jumlahPinjam][P_TGL_PINJAM] = sekarang;
+    pinjam[jumlahPinjam][P_TGL_KEMBALI] = 0;
+    pinjam[jumlahPinjam][P_PERPANJANG] = 0;
+    jumlahPinjam++;
+    bukuAngka[b][B_STOK]--;
+    hapusReservasi(nim, id);
+    simpanBuku();
+    simpanPinjam();
     cout << "Berhasil. Jatuh tempo: " << formatTanggal(sekarang + LAMA_PINJAM * HARI) << '\n';
 }
 
-void kembalikanBuku(Data& d, const string& nim) {
-    if (!tampilPinjaman(d, nim, true)) return;
-    int id = inputInt("ID pinjaman yang dikembalikan");
-    auto it = find_if(d.pinjam.begin(), d.pinjam.end(),
-                      [&](const Pinjaman& p) { return p.id == id && p.nim == nim && masihDipinjam(p); });
-    if (it == d.pinjam.end()) { cout << "ID pinjaman tidak valid.\n"; return; }
-    it->tglKembali = waktuSekarang();
-    if (Buku* b = cariBuku(d.buku, it->idBuku)) b->stok++;
-    simpanBuku(d);
-    simpanPinjam(d);
-    cout << "Buku dikembalikan. Denda: Rp" << hitungDenda(*it) << '\n';
+void kembalikanBuku(string nim) {
+    if (tampilPinjaman(nim, true) == 0) return;
+    int i = cariPinjamanAktif(inputInt("ID pinjaman yang dikembalikan"), nim);
+    if (i == -1) { cout << "ID pinjaman tidak valid.\n"; return; }
+    pinjam[i][P_TGL_KEMBALI] = time(0);
+    int b = cariBuku(pinjam[i][P_BUKU], 0);
+    if (b != -1) bukuAngka[b][B_STOK]++;
+    simpanBuku();
+    simpanPinjam();
+    cout << "Buku dikembalikan. Denda: Rp" << hitungDenda(i) << '\n';
 }
 
-void perpanjangPinjaman(Data& d, const string& nim) {
-    if (!tampilPinjaman(d, nim, true)) return;
-    int id = inputInt("ID pinjaman yang diperpanjang");
-    auto it = find_if(d.pinjam.begin(), d.pinjam.end(),
-                      [&](const Pinjaman& p) { return p.id == id && p.nim == nim && masihDipinjam(p); });
-    if (it == d.pinjam.end()) { cout << "ID pinjaman tidak valid.\n"; return; }
-    if (it->diperpanjang) { cout << "Pinjaman sudah pernah diperpanjang (maksimal 1x).\n"; return; }
-    if (waktuSekarang() > jatuhTempo(*it)) { cout << "Sudah lewat jatuh tempo, tidak bisa diperpanjang.\n"; return; }
-    if (jumlahAntrean(d, it->idBuku) > 0) { cout << "Ada antrean reservasi untuk buku ini.\n"; return; }
-    it->diperpanjang = true;
-    simpanPinjam(d);
-    cout << "Diperpanjang " << LAMA_PERPANJANG << " hari. Jatuh tempo baru: " << formatTanggal(jatuhTempo(*it)) << '\n';
+void perpanjangPinjaman(string nim) {
+    if (tampilPinjaman(nim, true) == 0) return;
+    int i = cariPinjamanAktif(inputInt("ID pinjaman yang diperpanjang"), nim);
+    if (i == -1) { cout << "ID pinjaman tidak valid.\n"; return; }
+    if (pinjam[i][P_PERPANJANG] == 1) { cout << "Pinjaman sudah pernah diperpanjang (maksimal 1x).\n"; return; }
+    if (time(0) > jatuhTempo(i)) { cout << "Sudah lewat jatuh tempo, tidak bisa diperpanjang.\n"; return; }
+    if (jumlahAntrean(pinjam[i][P_BUKU]) > 0) { cout << "Ada antrean reservasi untuk buku ini.\n"; return; }
+    pinjam[i][P_PERPANJANG] = 1;
+    simpanPinjam();
+    cout << "Diperpanjang " << LAMA_PERPANJANG << " hari. Jatuh tempo baru: " << formatTanggal(jatuhTempo(i)) << '\n';
 }

@@ -1,26 +1,35 @@
 #pragma once
-#include <algorithm>
-#include <ctime>
 #include <string>
-#include <vector>
+#include "config.h"
 
-struct Mahasiswa { std::string nim, nama, prodi, angkatan; };
-struct User      { std::string nim, passHash; bool aktif; };
-struct Buku      { int id; std::string judul, penulis; int stok; };
-struct Pinjaman  { int id; std::string nim; int idBuku; std::time_t tglPinjam, tglKembali; bool diperpanjang; };
-struct Reservasi { int id; std::string nim; int idBuku; std::time_t tgl; };
+// Semua data disimpan dalam array. Satu BARIS = satu data, satu KOLOM = satu keterangan.
+// Kata "extern" berarti array ini dibuat di storage.cpp dan dipakai bersama oleh file lain.
 
-struct Data {
-    std::vector<Mahasiswa> mhs;
-    std::vector<User> users;
-    std::vector<Buku> buku;
-    std::vector<Pinjaman> pinjam;
-    std::vector<Reservasi> reservasi;
-};
+// mhs[i][kolom]
+const int M_NIM = 0, M_NAMA = 1, M_PRODI = 2, M_ANGKATAN = 3;
+extern std::string mhs[MAKS_DATA][4];
+extern int jumlahMhs;
 
-inline bool masihDipinjam(const Pinjaman& p) { return p.tglKembali == 0; }
+// users[i][kolom], kolom aktif berisi "1" atau "0"
+const int U_NIM = 0, U_PASS = 1, U_AKTIF = 2;
+extern std::string users[MAKS_DATA][3];
+extern int jumlahUser;
 
-inline int jumlahAntrean(const Data& d, int idBuku) {
-    return std::count_if(d.reservasi.begin(), d.reservasi.end(),
-                         [&](const Reservasi& r) { return r.idBuku == idBuku; });
-}
+// Buku: bagian teks dan bagian angka, nomor baris keduanya sama
+const int B_JUDUL = 0, B_PENULIS = 1;
+const int B_ID = 0, B_STOK = 1;
+extern std::string bukuTeks[MAKS_DATA][2];
+extern int bukuAngka[MAKS_DATA][2];
+extern int jumlahBuku;
+
+// Pinjaman
+const int P_ID = 0, P_BUKU = 1, P_TGL_PINJAM = 2, P_TGL_KEMBALI = 3, P_PERPANJANG = 4;
+extern std::string pinjamNim[MAKS_DATA];
+extern long long pinjam[MAKS_DATA][5];
+extern int jumlahPinjam;
+
+// Reservasi (urutan baris = urutan antrean)
+const int R_ID = 0, R_BUKU = 1, R_TGL = 2;
+extern std::string resNim[MAKS_DATA];
+extern long long res[MAKS_DATA][3];
+extern int jumlahRes;

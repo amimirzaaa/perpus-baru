@@ -1,4 +1,4 @@
 #pragma once
-#include "models.h"
+#include <string>
 
-void menuUser(Data& d, const std::string& nim);
+void menuUser(std::string nim);

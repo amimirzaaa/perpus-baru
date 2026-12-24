@@ -1,11 +1,13 @@
 #pragma once
-#include "models.h"
+#include <string>
 
-Buku* cariBuku(std::vector<Buku>& v, int id);
-const Buku* cariBuku(const std::vector<Buku>& v, int id);
-std::string judulBuku(const Data& d, int id);
-void tampilBuku(const Data& d, const std::vector<Buku>& v);
-void cariJudul(const Data& d);
-void tambahBuku(Data& d);
-void editBuku(Data& d);
-void hapusBuku(Data& d);
+int cariBuku(int id, int i);
+int jumlahAntrean(int idBuku);
+std::string judulBuku(int id);
+void tampilSatuBuku(int i);
+void tampilKepalaBuku();
+void tampilBuku();
+void cariJudul();
+void tambahBuku();
+void editBuku();
+void hapusBuku();
