@@ -27,7 +27,19 @@ Proyek Final Project, Universitas AMIKOM Yogyakarta.
 - **Reservasi buku** saat stok habis (antrean FIFO), melihat dan membatalkan reservasi
 - Riwayat peminjaman
 
+- **Skor kedisiplinan** (0-100): telat -20, tepat waktu +5. Skor 80+ boleh 3 buku, 50-79 boleh 2, di bawah 50 boleh 1
+- **Batas klaim reservasi** 2 hari, lewat dari itu giliran pindah ke antrean berikutnya
+
+### Umum (tanpa login)
+- Melihat katalog buku lengkap
+- Mencari buku dari judul atau penulis (juga tersedia di menu admin)
+
+- **Ubah tanggal** (menu utama, nomor 6) untuk simulasi waktu. Saat program dibuka tanggalnya selalu hari ini
+- Reservasi yang lewat batas klaim berstatus **Hangus** dan aktif lagi jika tanggal dimundurkan
+
 ### Admin
+- **Proses pengembalian** (nomor 15): mencatat buku yang sudah diterima, termasuk dari akun nonaktif
+- Menonaktifkan akun menghapus reservasinya, pinjaman tetap tercatat
 - Tambah, edit, dan hapus buku
 - Melihat data mahasiswa beserta status akun (belum registrasi / aktif / nonaktif)
 - Tambah dan edit data mahasiswa
@@ -130,7 +142,7 @@ Setiap baris adalah satu record, kolom dipisah tanda `|`.
 | `users.txt` | `nim\|hash_password\|aktif(1/0)` |
 | `buku.txt` | `id\|judul\|penulis\|stok` |
 | `pinjaman.txt` | `id\|nim\|id_buku\|tgl_pinjam\|tgl_kembali\|diperpanjang(1/0)` |
-| `reservasi.txt` | `id\|nim\|id_buku\|tgl` |
+| `reservasi.txt` | `id\|nim\|id_buku\|tgl\|waktu_siap` |
 
 `tgl_kembali = 0` berarti buku belum dikembalikan. Tanggal disimpan sebagai timestamp Unix.
 
@@ -140,12 +152,11 @@ Setiap baris adalah satu record, kolom dipisah tanda `|`.
 - Penyimpanan memakai file teks yang ditulis ulang tiap perubahan, cukup untuk skala kecil.
 - Hash password memakai djb2 (sederhana), tidak untuk produksi.
 - Akun admin tertulis di `config.h`.
-- Antrean reservasi belum punya batas waktu klaim, dan admin belum bisa membatalkan reservasi.
+- Admin belum bisa membatalkan reservasi.
 - ID buku bisa terpakai ulang jika buku dengan ID terakhir dihapus.
 
 ## Pengembangan Selanjutnya
 
-- Batas waktu klaim untuk reservasi
 - Migrasi penyimpanan ke SQLite atau MySQL (cukup mengganti `storage.cpp`)
 - Hash password yang lebih kuat (bcrypt/argon2 dengan salt)
 - Antarmuka grafis

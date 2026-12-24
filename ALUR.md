@@ -3,10 +3,10 @@
 ## Flowchart menu utama
 
 ```mermaid
-flowchart__ TD 
+flowchart TD
     A([Mulai]) --> B[muatData]
     B --> C[/Tampilkan menu, input pilih/]
-    C --> D{pilih} 
+    C --> D{pilih}
     D -- 1 --> E{Login berhasil?}
     E -- Ya --> F[menuUser] --> C
     E -- Tidak --> C
@@ -14,6 +14,9 @@ flowchart__ TD
     D -- 3 --> H{Login admin benar?}
     H -- Ya --> I[menuAdmin] --> C
     H -- Tidak --> C
+    D -- 4 --> K[Lihat katalog] --> C
+    D -- 5 --> M[cariJudul] --> C
+    D -- 6 --> L[ubahTanggal] --> C
     D -- 0 --> J([Selesai])
     D -- lainnya --> C
 ```
@@ -22,7 +25,7 @@ flowchart__ TD
 
 ```mermaid
 flowchart TD
-    A([Mulai]) --> B{Sudah 3 pinjaman aktif?}
+    A([Mulai]) --> B{Sudah mencapai batas sesuai skor?}
     B -- Ya --> X([Ditolak])
     B -- Tidak --> C{Ada yang terlambat?}
     C -- Ya --> X
@@ -38,6 +41,21 @@ flowchart TD
 ## Pseudocode
 
 ```
+hitungSkor(nim)
+    skor <- 100
+    untuk tiap pinjaman milik nim:
+        jika terlambat: skor - 20
+        jika kembali tepat waktu: skor + 5
+        jaga skor di antara 0 dan 100
+
+prosesKlaim()
+    untuk tiap reservasi:
+        jika sudah hangus: lewati (tidak dihapus)
+        jika baru siap: catat waktunya
+
+hangus(i)
+    benar jika sudah siap diambil lebih dari 2 hari
+
 kembalikanBuku(nim)
     tampilkan pinjaman aktif; jika kosong, selesai
     input id

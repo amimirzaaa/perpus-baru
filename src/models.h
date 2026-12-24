@@ -29,7 +29,7 @@ extern long long pinjam[MAKS_DATA][5];
 extern int jumlahPinjam;
 
 // Reservasi (urutan baris = urutan antrean)
-const int R_ID = 0, R_BUKU = 1, R_TGL = 2;
+const int R_ID = 0, R_BUKU = 1, R_TGL = 2, R_SIAP = 3;   // R_SIAP = waktu buku mulai bisa diambil (0 = menunggu)
 extern std::string resNim[MAKS_DATA];
-extern long long res[MAKS_DATA][3];
+extern long long res[MAKS_DATA][4];
 extern int jumlahRes;

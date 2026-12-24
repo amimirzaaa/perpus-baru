@@ -18,7 +18,7 @@ string pinjamNim[MAKS_DATA];
 long long pinjam[MAKS_DATA][5];
 int jumlahPinjam = 0;
 string resNim[MAKS_DATA];
-long long res[MAKS_DATA][3];
+long long res[MAKS_DATA][4];
 int jumlahRes = 0;
 
 // Memecah satu baris berdasarkan tanda |, mengembalikan jumlah kolom
@@ -99,12 +99,14 @@ void muatData() {
 
     ifstream f5(FILE_RESERVASI);
     while (getline(f5, baris)) {
-        if (pecah(baris, r) < 4) continue;
+        int n = pecah(baris, r);
+        if (n < 4) continue;
         cekMuat(jumlahRes);
         res[jumlahRes][R_ID] = keAngka(r[0]);
         resNim[jumlahRes] = r[1];
         res[jumlahRes][R_BUKU] = keAngka(r[2]);
         res[jumlahRes][R_TGL] = keAngka(r[3]);
+        res[jumlahRes][R_SIAP] = (n > 4) ? keAngka(r[4]) : 0;
         jumlahRes++;
     }
 }
@@ -137,5 +139,5 @@ void simpanPinjam() {
 void simpanReservasi() {
     ofstream f(FILE_RESERVASI);
     for (int i = 0; i < jumlahRes; i++)
-        f << res[i][R_ID] << '|' << resNim[i] << '|' << res[i][R_BUKU] << '|' << res[i][R_TGL] << '\n';
+        f << res[i][R_ID] << '|' << resNim[i] << '|' << res[i][R_BUKU] << '|' << res[i][R_TGL] << '|' << res[i][R_SIAP] << '\n';
 }

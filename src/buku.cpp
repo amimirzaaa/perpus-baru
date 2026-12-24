@@ -17,7 +17,7 @@ int cariBuku(int id, int i) {
 int jumlahAntrean(int idBuku) {
     int n = 0;
     for (int i = 0; i < jumlahRes; i++) {
-        if (res[i][R_BUKU] == idBuku) n++;
+        if (res[i][R_BUKU] == idBuku && !hangus(i)) n++;
     }
     return n;
 }

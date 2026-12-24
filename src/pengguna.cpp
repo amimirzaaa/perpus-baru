@@ -64,6 +64,15 @@ void ubahStatusUser() {
     users[u][U_AKTIF] = (users[u][U_AKTIF] == "1") ? "0" : "1";
     simpanUsers();
     cout << "Akun sekarang " << (users[u][U_AKTIF] == "1" ? "aktif" : "nonaktif") << ".\n";
+
+    // Akun yang dinonaktifkan kehilangan antreannya, pinjamannya tetap tercatat
+    if (users[u][U_AKTIF] == "0") {
+        for (int i = jumlahRes - 1; i >= 0; i--) {
+            if (resNim[i] == users[u][U_NIM]) hapusBarisReservasi(i);
+        }
+        simpanReservasi();
+        cout << "Reservasi akun ini dihapus.\n";
+    }
 }
 
 void resetPassword() {
