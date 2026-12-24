@@ -3,10 +3,10 @@
 ## Flowchart menu utama
 
 ```mermaid
-flowchart TD
+flowchart__ TD 
     A([Mulai]) --> B[muatData]
     B --> C[/Tampilkan menu, input pilih/]
-    C --> D{pilih}
+    C --> D{pilih} 
     D -- 1 --> E{Login berhasil?}
     E -- Ya --> F[menuUser] --> C
     E -- Tidak --> C
