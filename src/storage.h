@@ -6,4 +6,5 @@ void simpanMhs();
 void simpanUsers();
 void simpanBuku();
 void simpanPinjam();
-void simpanReservasi();
+void simpanAntrean();
+void simpanFavorit();

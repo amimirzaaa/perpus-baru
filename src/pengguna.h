@@ -8,4 +8,3 @@ void tambahMahasiswa();
 void editMahasiswa();
 void ubahStatusUser();
 void resetPassword();
-void hapusUser();

@@ -2,12 +2,13 @@
 #include <string>
 
 int cariBuku(int id, int i);
-int jumlahAntrean(int idBuku);
+int cariBukuAda(int id);
 std::string judulBuku(int id);
-void tampilSatuBuku(int i);
 void tampilKepalaBuku();
+void tampilSatuBuku(int i);
 void tampilBuku();
-void cariJudul();
+void katalog();
 void tambahBuku();
 void editBuku();
 void hapusBuku();
+void bukuFavorit(std::string nim);

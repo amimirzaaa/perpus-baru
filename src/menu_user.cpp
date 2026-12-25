@@ -1,3 +1,4 @@
+// Menu mahasiswa
 #include <iostream>
 #include "buku.h"
 #include "menu_user.h"
@@ -15,23 +16,20 @@ void menuUser(string nim) {
     do {
         prosesKlaim();
         int skor = hitungSkor(nim);
-        cout << "\n=== MENU MAHASISWA: " << (m != -1 ? mhs[m][M_NAMA] : nim) << " ===\n"
-             << "Tanggal: " << formatTanggal(waktuSekarang()) << '\n'
-             << "Skor kedisiplinan: " << skor << " (" << tingkatSkor(skor) << ") | Batas pinjam: " << batasPinjam(skor) << " buku\n"
-             << "1. Lihat daftar & status buku\n2. Cari buku\n3. Pinjam buku\n4. Kembalikan buku\n"
-             << "5. Perpanjang pinjaman\n6. Reservasi buku (antre)\n7. Reservasi saya\n"
-             << "8. Batalkan reservasi\n9. Riwayat pinjaman\n0. Logout\n";
+        cout << "\n=== MENU MAHASISWA ===\n";
+        if (m != -1) cout << mhs[m][M_NAMA] << '\n';
+        cout << "Tanggal: " << formatTanggal(waktuSekarang()) << '\n'
+             << "Skor: " << skor << " (" << tingkatSkor(skor) << ") | Batas: " << batasPinjam(skor) << " buku\n"
+             << "1. Katalog/cari\n2. Buku favorit\n3. Ajukan peminjaman\n4. Pengajuan saya/batalkan\n"
+             << "5. Perpanjang pinjaman\n6. Riwayat pinjaman dan denda\n0. Logout\n";
         pilih = inputInt("Pilih");
         switch (pilih) {
-            case 1: tampilBuku(); break;
-            case 2: cariJudul(); break;
-            case 3: pinjamBuku(nim); break;
-            case 4: kembalikanBuku(nim); break;
+            case 1: katalog(); break;
+            case 2: bukuFavorit(nim); break;
+            case 3: ajukanPinjam(nim); break;
+            case 4: pengajuanSaya(nim); break;
             case 5: perpanjangPinjaman(nim); break;
-            case 6: reservasiBuku(nim); break;
-            case 7: tampilReservasi(nim); break;
-            case 8: batalReservasi(nim); break;
-            case 9: tampilPinjaman(nim, false); break;
+            case 6: tampilPinjaman(nim, false); break;
             case 0: break;
             default: cout << "Pilihan tidak valid.\n";
         }

@@ -1,3 +1,4 @@
+// Registrasi dan login
 #include <iostream>
 #include "auth.h"
 #include "pengguna.h"
@@ -5,9 +6,8 @@
 #include "utils.h"
 using namespace std;
 
-// Registrasi: data harus cocok dengan database mahasiswa
 void registrasi() {
-    string nim = input("NIM (contoh 26.11.6844)");
+    string nim = input("NIM");
     int m = cariMhs(nim, 0);
     if (m == -1) { cout << "NIM tidak terdaftar di database mahasiswa.\n"; return; }
     if (cariUser(nim) != -1) { cout << "NIM ini sudah registrasi.\n"; return; }
@@ -15,16 +15,15 @@ void registrasi() {
     string nama = input("Nama lengkap");
     string prodi = input("Program studi");
     string angkatan = input("Angkatan");
-    if (lower(nama) != lower(mhs[m][M_NAMA]) || lower(prodi) != lower(mhs[m][M_PRODI]) || angkatan != mhs[m][M_ANGKATAN]) {
+    if (kecil(nama) != kecil(mhs[m][M_NAMA]) || kecil(prodi) != kecil(mhs[m][M_PRODI]) || angkatan != mhs[m][M_ANGKATAN]) {
         cout << "Data tidak sesuai dengan database mahasiswa.\n";
         return;
     }
     string pass = input("Password (min 6 karakter)");
-    if (pass.length() < 6 || pass != input("Ulangi password")) {
-        cout << "Password tidak valid atau tidak sama.\n";
-        return;
-    }
+    string ulang = input("Ulangi password");
+    if (pass.length() < 6 || pass != ulang) { cout << "Password tidak valid atau tidak sama.\n"; return; }
     if (penuh(jumlahUser)) return;
+
     users[jumlahUser][U_NIM] = nim;
     users[jumlahUser][U_PASS] = hashPass(pass);
     users[jumlahUser][U_AKTIF] = "1";
@@ -33,7 +32,7 @@ void registrasi() {
     cout << "Registrasi berhasil. Silakan login.\n";
 }
 
-// Mengembalikan NIM jika berhasil, teks kosong jika gagal
+// Hasil: NIM jika berhasil, teks kosong jika gagal
 string loginUser() {
     string nim = input("NIM");
     string pass = input("Password");

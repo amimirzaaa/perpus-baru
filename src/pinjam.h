@@ -1,14 +1,15 @@
 #pragma once
 #include <string>
 
-bool masihDipinjam(int i);
-long long jatuhTempo(int i);
 int hariTelat(int i);
 int hitungDenda(int i);
 int hitungSkor(std::string nim);
 int batasPinjam(int skor);
 std::string tingkatSkor(int skor);
+int jumlahDipinjam(std::string nim);
+bool adaTerlambat(std::string nim);
+bool sedangDipinjam(std::string nim, int idBuku);
+void catatPinjaman(std::string nim, int idBuku);
 int tampilPinjaman(std::string nim, bool hanyaAktif);
-void pinjamBuku(std::string nim);
-void kembalikanBuku(std::string nim);
+void terimaPengembalian();
 void perpanjangPinjaman(std::string nim);

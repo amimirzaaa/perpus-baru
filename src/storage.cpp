@@ -1,12 +1,9 @@
-// Catatan: baca/tulis file (fstream) berada di luar materi dasar,
-// tetapi wajib ada supaya data tidak hilang saat program ditutup.
+// Membaca dan menyimpan data. File (fstream) dipakai agar data tidak hilang.
 #include <fstream>
-#include <iostream>
 #include "storage.h"
 #include "utils.h"
 using namespace std;
 
-// Array dibuat di sini
 string mhs[MAKS_DATA][4];
 int jumlahMhs = 0;
 string users[MAKS_DATA][3];
@@ -17,97 +14,89 @@ int jumlahBuku = 0;
 string pinjamNim[MAKS_DATA];
 long long pinjam[MAKS_DATA][5];
 int jumlahPinjam = 0;
-string resNim[MAKS_DATA];
-long long res[MAKS_DATA][4];
-int jumlahRes = 0;
+string antreNim[MAKS_DATA];
+long long antre[MAKS_DATA][4];
+int jumlahAntre = 0;
+string favNim[MAKS_DATA];
+int favBuku[MAKS_DATA];
+int jumlahFav = 0;
 
-// Memecah satu baris berdasarkan tanda |, mengembalikan jumlah kolom
-int pecah(string baris, string hasil[6]) {
-    int n = 0;
-    string item = "";
+// Memotong satu baris pada tanda |. Contoh "a|b" menjadi r[0]="a", r[1]="b"
+void pecah(string baris, string r[6]) {
+    for (int k = 0; k < 6; k++) r[k] = "";
+    int k = 0;
     for (int i = 0; i < (int)baris.length(); i++) {
-        if (baris[i] == '|') {
-            if (n < 6) hasil[n] = item;
-            n++;
-            item = "";
-        } else {
-            item += baris[i];
-        }
-    }
-    if (item != "") {
-        if (n < 6) hasil[n] = item;
-        n++;
-    }
-    return n;
-}
-
-// Jika file berisi lebih banyak dari ukuran array, program dihentikan
-// supaya data di file tidak terpotong saat disimpan ulang
-void cekMuat(int jumlah) {
-    if (jumlah >= MAKS_DATA) {
-        cout << "Data di file melebihi MAKS_DATA. Perbesar nilainya di config.h\n";
-        exit(1);
+        if (baris[i] == '|' && k < 5) k++;
+        else if (baris[i] != '\r') r[k] += baris[i];
     }
 }
 
+// Baris dibaca selama file belum habis dan array belum penuh
 void muatData() {
     string baris;
     string r[6];
 
     ifstream f1(FILE_MHS);
-    while (getline(f1, baris)) {
-        if (pecah(baris, r) < 4) continue;
-        cekMuat(jumlahMhs);
-        for (int k = 0; k < 4; k++) mhs[jumlahMhs][k] = r[k];
-        jumlahMhs++;
+    while (jumlahMhs < MAKS_DATA && getline(f1, baris)) {
+        pecah(baris, r);
+        if (r[0] != "") {
+            for (int k = 0; k < 4; k++) mhs[jumlahMhs][k] = r[k];
+            jumlahMhs++;
+        }
     }
-
     ifstream f2(FILE_USER);
-    while (getline(f2, baris)) {
-        if (pecah(baris, r) < 3) continue;
-        cekMuat(jumlahUser);
-        users[jumlahUser][U_NIM] = r[0];
-        users[jumlahUser][U_PASS] = r[1];
-        users[jumlahUser][U_AKTIF] = (r[2] == "1") ? "1" : "0";
-        jumlahUser++;
+    while (jumlahUser < MAKS_DATA && getline(f2, baris)) {
+        pecah(baris, r);
+        if (r[0] != "") {
+            for (int k = 0; k < 3; k++) users[jumlahUser][k] = r[k];
+            jumlahUser++;
+        }
     }
-
     ifstream f3(FILE_BUKU);
-    while (getline(f3, baris)) {
-        if (pecah(baris, r) < 4) continue;
-        cekMuat(jumlahBuku);
-        bukuAngka[jumlahBuku][B_ID] = keAngka(r[0]);
-        bukuTeks[jumlahBuku][B_JUDUL] = r[1];
-        bukuTeks[jumlahBuku][B_PENULIS] = r[2];
-        bukuAngka[jumlahBuku][B_STOK] = keAngka(r[3]);
-        jumlahBuku++;
+    while (jumlahBuku < MAKS_DATA && getline(f3, baris)) {
+        pecah(baris, r);
+        if (r[0] != "") {
+            bukuAngka[jumlahBuku][B_ID] = keAngka(r[0]);
+            bukuTeks[jumlahBuku][B_JUDUL] = r[1];
+            bukuTeks[jumlahBuku][B_PENULIS] = r[2];
+            bukuAngka[jumlahBuku][B_STOK] = keAngka(r[3]);
+            if (r[3] == "-1") bukuAngka[jumlahBuku][B_STOK] = -1;   // buku dihapus
+            jumlahBuku++;
+        }
     }
-
     ifstream f4(FILE_PINJAM);
-    while (getline(f4, baris)) {
-        int n = pecah(baris, r);
-        if (n < 5) continue;
-        cekMuat(jumlahPinjam);
-        pinjam[jumlahPinjam][P_ID] = keAngka(r[0]);
-        pinjamNim[jumlahPinjam] = r[1];
-        pinjam[jumlahPinjam][P_BUKU] = keAngka(r[2]);
-        pinjam[jumlahPinjam][P_TGL_PINJAM] = keAngka(r[3]);
-        pinjam[jumlahPinjam][P_TGL_KEMBALI] = keAngka(r[4]);
-        pinjam[jumlahPinjam][P_PERPANJANG] = (n > 5 && r[5] == "1") ? 1 : 0;
-        jumlahPinjam++;
+    while (jumlahPinjam < MAKS_DATA && getline(f4, baris)) {
+        pecah(baris, r);
+        if (r[0] != "") {
+            pinjam[jumlahPinjam][P_ID] = keAngka(r[0]);
+            pinjamNim[jumlahPinjam] = r[1];
+            pinjam[jumlahPinjam][P_BUKU] = keAngka(r[2]);
+            pinjam[jumlahPinjam][P_PINJAM] = keAngka(r[3]);
+            pinjam[jumlahPinjam][P_KEMBALI] = keAngka(r[4]);
+            pinjam[jumlahPinjam][P_PERPANJANG] = keAngka(r[5]);
+            jumlahPinjam++;
+        }
     }
-
-    ifstream f5(FILE_RESERVASI);
-    while (getline(f5, baris)) {
-        int n = pecah(baris, r);
-        if (n < 4) continue;
-        cekMuat(jumlahRes);
-        res[jumlahRes][R_ID] = keAngka(r[0]);
-        resNim[jumlahRes] = r[1];
-        res[jumlahRes][R_BUKU] = keAngka(r[2]);
-        res[jumlahRes][R_TGL] = keAngka(r[3]);
-        res[jumlahRes][R_SIAP] = (n > 4) ? keAngka(r[4]) : 0;
-        jumlahRes++;
+    ifstream f5(FILE_ANTREAN);
+    while (jumlahAntre < MAKS_DATA && getline(f5, baris)) {
+        pecah(baris, r);
+        if (r[0] != "") {
+            antre[jumlahAntre][R_ID] = keAngka(r[0]);
+            antreNim[jumlahAntre] = r[1];
+            antre[jumlahAntre][R_BUKU] = keAngka(r[2]);
+            antre[jumlahAntre][R_TGL] = keAngka(r[3]);
+            antre[jumlahAntre][R_SIAP] = keAngka(r[4]);
+            jumlahAntre++;
+        }
+    }
+    ifstream f6(FILE_FAVORIT);
+    while (jumlahFav < MAKS_DATA && getline(f6, baris)) {
+        pecah(baris, r);
+        if (r[0] != "") {
+            favNim[jumlahFav] = r[0];
+            favBuku[jumlahFav] = keAngka(r[1]);
+            jumlahFav++;
+        }
     }
 }
 
@@ -126,18 +115,26 @@ void simpanUsers() {
 void simpanBuku() {
     ofstream f(FILE_BUKU);
     for (int i = 0; i < jumlahBuku; i++)
-        f << bukuAngka[i][B_ID] << '|' << bukuTeks[i][B_JUDUL] << '|' << bukuTeks[i][B_PENULIS] << '|' << bukuAngka[i][B_STOK] << '\n';
+        f << bukuAngka[i][B_ID] << '|' << bukuTeks[i][B_JUDUL] << '|' << bukuTeks[i][B_PENULIS] << '|'
+          << bukuAngka[i][B_STOK] << '\n';
 }
 
 void simpanPinjam() {
     ofstream f(FILE_PINJAM);
     for (int i = 0; i < jumlahPinjam; i++)
-        f << pinjam[i][P_ID] << '|' << pinjamNim[i] << '|' << pinjam[i][P_BUKU] << '|' << pinjam[i][P_TGL_PINJAM] << '|'
-          << pinjam[i][P_TGL_KEMBALI] << '|' << pinjam[i][P_PERPANJANG] << '\n';
+        f << pinjam[i][P_ID] << '|' << pinjamNim[i] << '|' << pinjam[i][P_BUKU] << '|' << pinjam[i][P_PINJAM] << '|'
+          << pinjam[i][P_KEMBALI] << '|' << pinjam[i][P_PERPANJANG] << '\n';
 }
 
-void simpanReservasi() {
-    ofstream f(FILE_RESERVASI);
-    for (int i = 0; i < jumlahRes; i++)
-        f << res[i][R_ID] << '|' << resNim[i] << '|' << res[i][R_BUKU] << '|' << res[i][R_TGL] << '|' << res[i][R_SIAP] << '\n';
+void simpanAntrean() {
+    ofstream f(FILE_ANTREAN);
+    for (int i = 0; i < jumlahAntre; i++)
+        f << antre[i][R_ID] << '|' << antreNim[i] << '|' << antre[i][R_BUKU] << '|' << antre[i][R_TGL] << '|'
+          << antre[i][R_SIAP] << '\n';
+}
+
+void simpanFavorit() {
+    ofstream f(FILE_FAVORIT);
+    for (int i = 0; i < jumlahFav; i++)
+        f << favNim[i] << '|' << favBuku[i] << '\n';
 }

@@ -3,10 +3,11 @@
 
 bool hangus(int i);
 int posisiAntrean(std::string nim, int idBuku);
-bool bisaPinjam(int b, std::string nim);
-int tampilReservasi(std::string nim);
-void reservasiBuku(std::string nim);
-void batalReservasi(std::string nim);
-void hapusBarisReservasi(int baris);
+int jumlahAntrean(int idBuku);
 void prosesKlaim();
-void hapusReservasi(std::string nim, int idBuku);
+void hapusBarisAntrean(int baris);
+void hapusAntreanMahasiswa(std::string nim);
+int tampilPengajuan(std::string nim);
+void ajukanPinjam(std::string nim);
+void pengajuanSaya(std::string nim);
+void serahkanBuku();
